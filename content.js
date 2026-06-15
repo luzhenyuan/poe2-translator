@@ -25,10 +25,10 @@ function buildParametricPatterns() {
   const keys = Object.keys(translationMap);
   for (let i = 0; i < keys.length; i++) {
     const en = keys[i];
-    if (en.charCodeAt(0) === 123 || en.includes('{')) { 
+    if (en.charCodeAt(0) === 123 || en.includes('{')) {
       const cn = translationMap[en];
       let regStr = en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-                     .replace(/\\\{(\d+)\\\}/g, '([\\d.+-]+%?)');
+                     .replace(/\\\{(\d+)\\\}/g, '([\\d.+-]+%?|[IVXLCDM]+)');
       try {
         parametricPatterns.push({
           regex: new RegExp('^' + regStr + '$', 'i'),
@@ -43,7 +43,7 @@ function translateNodeText(node) {
   if (node._t) return;
   const txt = node.textContent;
   const trimmed = txt.trim();
-  
+
   if (!trimmed || !/[a-zA-Z]/.test(trimmed)) return;
   node._t = 1;
 
@@ -63,7 +63,6 @@ function translateNodeText(node) {
       for (let j = 1; j < match.length; j++) {
         res = res.replace(/{(\d+)}/, match[j]);
       }
-      // 参数化条目只显示翻译结果，不加原文括号
       node.textContent = txt.replace(trimmed, res);
       return;
     }
@@ -93,8 +92,7 @@ function startObserving() {
   const run = () => {
     observer.disconnect();
     pending.forEach(node => {
-      if (node.nodeType === 1) translateTextNodes(node);
-      else if (node.nodeType === 3) translateNodeText(node);
+      if (node.isConnected) translateTextNodes(node);
     });
     pending.clear();
     observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
@@ -106,10 +104,19 @@ function startObserving() {
       if (m.type === 'childList') {
         const nodes = m.addedNodes;
         for (let j = 0; j < nodes.length; j++) {
-          if (nodes[j].nodeType === 1) pending.add(nodes[j]);
+          const n = nodes[j];
+          if (n.nodeType === 1) {
+            pending.add(n);
+          } else if (n.nodeType === 3 && n.parentElement) {
+            pending.add(n.parentElement);
+          }
         }
       } else if (m.type === 'characterData') {
-        if (!m.target._t) pending.add(m.target);
+        const parent = m.target.parentElement;
+        if (parent) {
+          delete m.target._t;
+          pending.add(parent);
+        }
       }
     }
     if (pending.size > 0) {
