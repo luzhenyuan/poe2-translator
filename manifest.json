@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extension_name__",
+  "version": "1.5.0",
+  "default_locale": "zh_CN",
+  "description": "__MSG_extension_description__",
+  "permissions": [],
+  "host_permissions": [
+    "https://mobalytics.gg/poe-2/*",
+    "https://poe.ninja/poe2/*",
+    "https://maxroll.gg/poe2/*",
+    "https://poe2scout.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mobalytics.gg/poe-2/*",
+        "https://poe.ninja/poe2/*",
+        "https://maxroll.gg/poe2/*",
+        "https://poe2scout.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "48": "imgs/48.png",
+    "128": "imgs/128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "base_items_translations.json",
+        "uniques_translations.json",
+        "item_classes_translations.json",
+        "skill_gems_translations.json",
+        "passive_skill_tree_translations.json",
+        "stats_translations.json"
+      ],
+      "matches": [
+        "https://mobalytics.gg/*",
+        "https://poe.ninja/*",
+        "https://maxroll.gg/*",
+        "https://poe2scout.com/*"
+      ]
+    }
+  ]
+}
